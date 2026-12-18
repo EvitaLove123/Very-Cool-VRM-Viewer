@@ -106,7 +106,7 @@ $('resetPose').onclick=()=>{if(vrm){vrm.humanoid.resetRawPose();selectBone();mar
 $('exportPose').onclick=exportPose;$('poseFile').onchange=e=>{if(e.target.files[0])importPose(e.target.files[0]);e.target.value=''};
 document.querySelectorAll('[data-expression]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.expression));
 $('savePreset').onclick=saveCustom;$('applyCustom').onclick=()=>{const p=customPresets.find(p=>p.name===($('presetName').value.trim()||'Custom'));if(!p)return toast('Save the preset first');clearExpressions();Object.entries(p.values).forEach(([k,v])=>setExpression(k,v));Object.assign(exprState,p.values);renderExpressionSliders()};
-renderExpressionSliders();$('vrmaFile').onchange=e=>{if(e.target.files[0])importVRMA(e.target.files[0]);e.target.value=''};
+renderExpressionSliders();renderCustom();$('vrmaFile').onchange=e=>{if(e.target.files[0])importVRMA(e.target.files[0]);e.target.value=''};
 $('playAnim').onclick=()=>{if(action){action.paused=false;action.play();$('playAnim').textContent='Playing';clock.start()}};
 $('pauseAnim').onclick=()=>{if(action){action.paused=true;$('playAnim').textContent='Resume'}};
 $('stopAnim').onclick=()=>{if(action){action.stop();mixer=null;action=null;['playAnim','pauseAnim','stopAnim'].forEach(id=>$(id).disabled=true);$('animStatus').textContent='Animation stopped';mark()}};
