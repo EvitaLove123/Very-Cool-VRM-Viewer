@@ -17,7 +17,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}.stage{
 :root{color-scheme:light;--bg:#eaf4fc;--panel:rgba(255,255,255,.94);--panel2:#edf5fc;--line:rgba(48,91,135,.15);--muted:#647f99;--text:#193653;--accent:#4b98ed}
 html,body{width:100%;height:100%;background:#e7f3fc;color:var(--text);overflow:hidden}
 #app{display:block;position:relative;width:100%;height:100dvh}
-header{position:absolute;z-index:20;top:14px;left:62px;height:42px;padding:0 12px 0 16px;gap:10px;border:1px solid #ffffffd9;border-radius:24px;background:#ffffffdf;color:#193653;box-shadow:0 8px 26px #234e761c;backdrop-filter:blur(16px)}
+header{display:none!important}
 header strong{font-size:13px;font-weight:700;white-space:nowrap}
 header .status{color:#6b849c;font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header .filebtn button{padding:7px 13px;border-radius:18px}
@@ -38,10 +38,10 @@ main{display:block;position:relative;width:100%;height:100%}
 .tabs button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 3px;border:0;border-radius:13px;background:transparent;color:#64809b;font-size:11px;font-weight:650}
 .tabs button:before{font-size:19px;line-height:1}
 .tabs button[data-tab="model"]:before{content:"♟"}
-tabs button[data-tab="pose"]:before{content:"♙"}
-.tabs button[data-tab="face"]:before{content:"☺"}
-.tabs button[data-tab="motion"]:before{content:"▶"}
-.tabs button[data-tab="scene"]:before{content:"◈"}
+ .tabs button[data-tab="pose"]:before{content:"♙"}
+. .tabs button[data-tab="face"]:before{content:"☺"}
+. .tabs button[data-tab="motion"]:before{content:"▶"}
+. .tabs button[data-tab="scene"]:before{content:"◈"}
 .tabs button.active{background:linear-gradient(145deg,#65aaf2,#438be5);color:white;box-shadow:0 5px 14px #438be53b}
 .panel{display:none}
 .panel.active{display:block}
