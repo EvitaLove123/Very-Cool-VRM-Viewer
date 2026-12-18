@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "name": "Double Peace",
+    "format": "VRMPose"
+  },
+  "humanoid": {
+    "leftUpperArm": {
+      "rotation": [
+        0,
+        0,
+        -0.52,
+        0.854
+      ]
+    },
+    "rightUpperArm": {
+      "rotation": [
+        0,
+        0,
+        0.52,
+        0.854
+      ]
+    },
+    "leftLowerArm": {
+      "rotation": [
+        -0.35,
+        0,
+        0,
+        0.936
+      ]
+    },
+    "rightLowerArm": {
+      "rotation": [
+        0.35,
+        0,
+        0,
+        0.936
+      ]
+    }
+  }
+}
