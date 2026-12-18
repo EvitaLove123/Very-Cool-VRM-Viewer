@@ -45,7 +45,6 @@ main{display:block;position:relative;width:100%;height:100%}
 .panel{display:none}
 .panel.active{display:block}
 .right .panel{max-height:min(78dvh,720px);overflow:auto;padding:18px 18px 16px}
-.right .tabs{position:fixed}
 .section{border-bottom:1px solid #315b8318;padding:13px 0}
 .section:first-child{padding-top:0}
 h3{color:#315c83;font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
@@ -90,8 +89,8 @@ input,select{background:#fff;color:#294b69;border:1px solid #d5e4f1;border-radiu
 <main>
 <section class="stage" id="stage"><div id="viewport"></div><div class="drop" id="drop">Load a VRM model to begin<br><span class="muted">VRM 0.x · VRM 1.0</span></div>
 <div class="stagebar"><button id="gridBtn">Grid: On</button><button id="axesBtn">Axes: On</button><button id="resetCamera">Reset Camera</button><button id="captureBtn" title="Capture image">Capture</button></div><div id="toast"></div></section>
-<aside class="right">
 <nav class="tabs"><button class="active" data-tab="pose">Pose</button><button data-tab="face">Face</button><button data-tab="motion">Motion</button><button data-tab="scene">Scene</button></nav>
+<aside class="right">
 <section class="panel active" id="pose">
 <div class="section"><h3>Pose Editor</h3><label>Humanoid Bone</label><select id="boneSelect" class="wide"><option value="">Load a model first</option></select><div id="boneControls" class="hidden"><div class="axis"><b>X</b><input id="rotX" type="range" min="-180" max="180" value="0"><output id="valX">0°</output></div><div class="axis"><b>Y</b><input id="rotY" type="range" min="-180" max="180" value="0"><output id="valY">0°</output></div><div class="axis"><b>Z</b><input id="rotZ" type="range" min="-180" max="180" value="0"><output id="valZ">0°</output></div><div class="row"><button id="resetBone">Reset Bone</button><button id="resetPose">Reset Pose</button></div></div></div>
 <div class="section"><h3>Pose Files</h3><div class="row"><button id="exportPose">Export Pose</button><label class="filebtn" style="margin:0"><input id="poseFile" type="file" accept=".json,.pose" hidden><button type="button" onclick="document.getElementById('poseFile').click()">Import Pose</button></label></div><p class="muted">Pose files use the VRM humanoid raw-pose JSON format.</p></div></section>
