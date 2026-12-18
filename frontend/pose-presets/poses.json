@@ -1,0 +1,20 @@
+{
+  "poses": [
+    {
+      "name": "Standing",
+      "file": "Standing.json"
+    },
+    {
+      "name": "Double Peace",
+      "file": "Double-Peace.json"
+    },
+    {
+      "name": "A-Shape",
+      "file": "A-Shape.json"
+    },
+    {
+      "name": "T-Shape",
+      "file": "T-Shape.json"
+    }
+  ]
+}
