@@ -13,48 +13,72 @@ main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}.stage{
 @media(max-width:760px){#app{grid-template-rows:50px 1fr}main{grid-template-columns:minmax(0,1fr) 46%;}.right{padding:10px}.tabs{gap:3px}.tabs button{font-size:11px}header{padding:0 10px}.status{display:none}.stagebar{left:8px;top:8px}.stagebar button{padding:7px 9px;font-size:12px}}
 @media(max-width:520px){main{grid-template-columns:minmax(0,1fr) 48%}.right{padding:8px}.tabs button{font-size:10px;padding:7px 2px}.section{padding:9px 0}button{padding:8px 9px}}
 
-/* Reference-inspired viewer layout: full-stage canvas with floating glass control card. */
-:root{color-scheme:light;--bg:#eaf4fc;--panel:rgba(255,255,255,.92);--panel2:#e7f1fb;--line:rgba(40,79,122,.16);--muted:#607892;--text:#17304f;--accent:#3988e8}
-body{background:#e3f4ff;color:var(--text)}
-#app{display:block;height:100dvh;position:relative}
-header{position:absolute;z-index:12;top:12px;left:64px;height:38px;padding:0 14px;border:1px solid rgba(255,255,255,.8);border-radius:22px;background:rgba(255,255,255,.88);box-shadow:0 8px 24px rgba(30,80,130,.12);backdrop-filter:blur(14px);color:#17304f}
-header strong{font-size:13px;font-weight:650}
-header .status{color:#607892}
-header button{padding:7px 12px}
-main{display:block;height:100%;position:relative}
-.stage{position:absolute;inset:0;background:linear-gradient(160deg,#eff8ff,#d9eafb 60%,#eaf4fc)}
+/* Rebuilt viewer interface: floating tool rail, compact menu dock and glass panels. */
+:root{color-scheme:light;--bg:#eaf4fc;--panel:rgba(255,255,255,.94);--panel2:#edf5fc;--line:rgba(48,91,135,.15);--muted:#647f99;--text:#193653;--accent:#4b98ed}
+html,body{width:100%;height:100%;background:#e7f3fc;color:var(--text);overflow:hidden}
+#app{display:block;position:relative;width:100%;height:100dvh}
+header{position:absolute;z-index:20;top:14px;left:62px;height:42px;padding:0 12px 0 16px;gap:10px;border:1px solid #ffffffd9;border-radius:24px;background:#ffffffdf;color:#193653;box-shadow:0 8px 26px #234e761c;backdrop-filter:blur(16px)}
+header strong{font-size:13px;font-weight:700;white-space:nowrap}
+header .status{color:#6b849c;font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .filebtn button{padding:7px 13px;border-radius:18px}
+main{display:block;position:relative;width:100%;height:100%}
+.stage{position:absolute;inset:0;background:linear-gradient(145deg,#f4f9fe,#dcecf9 58%,#eaf4fc)}
 #viewport{position:absolute;inset:0}
-#viewport canvas{width:100%;height:100%;display:block}
-.drop{inset:0;border:0;border-radius:0;background:transparent;color:#25496e;font-size:16px;pointer-events:none}
-.drop .muted{color:#6683a1}
-.stagebar{position:absolute;z-index:10;left:12px;top:62px;display:flex;flex-direction:column;gap:9px}
-.stagebar button{width:38px;height:38px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#6eaff8,#4a90ed);color:#fff;box-shadow:0 8px 18px rgba(27,72,121,.18);font-size:0}
-#gridBtn:after{content:"▦";font-size:18px}#axesBtn:after{content:"⌖";font-size:21px}#resetCamera:after{content:"↺";font-size:23px}
-.right{position:absolute;z-index:11;right:16px;top:16px;bottom:16px;width:min(360px,calc(100vw - 84px));border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(255,255,255,.92);color:#17304f;box-shadow:0 20px 48px rgba(26,58,93,.14);backdrop-filter:blur(16px);padding:14px;overflow:auto}
-.tabs{position:sticky;top:-14px;margin:-14px -14px 12px;padding:12px 12px 10px;background:rgba(255,255,255,.96);border-radius:18px 18px 0 0;border-bottom:1px solid rgba(40,79,122,.12)}
-.tabs button{background:#edf4fb;border:1px solid transparent;color:#52708e;border-radius:20px;padding:8px 10px;font-size:12px}
-.tabs button.active{background:#4c95ed;border-color:#4c95ed;color:white;box-shadow:0 5px 12px rgba(55,130,220,.2)}
-.section{border-bottom:1px solid rgba(40,79,122,.12);padding:12px 0}
-h3{color:#28527c;font-size:12px;letter-spacing:.04em}
-label{color:#607892}
-button{background:#edf4fb;border:1px solid #d5e4f3;color:#315577;border-radius:9px}
-button.primary{background:#4d96ed;border-color:#4d96ed;color:white}
-input,select{background:#fff;color:#244766;border:1px solid #d4e2f0}
-.field output,.muted{color:#71869e}
-.field input[type=range],.axis input{accent-color:#4d96ed}
-#toast{background:#fff;color:#244766;border-color:#d8e7f5;box-shadow:0 8px 24px #31557722}
+#viewport canvas{display:block;width:100%;height:100%}
+.drop{inset:0;border:0;border-radius:0;background:transparent;color:#315878;font-size:16px;pointer-events:none}
+.drop .muted{color:#718ba5}
+.stagebar{position:absolute;z-index:15;left:12px;top:68px;display:flex;flex-direction:column;gap:9px}
+.stagebar button{width:38px;height:38px;padding:0;border:1px solid #ffffffb8;border-radius:50%;background:linear-gradient(180deg,#76b8f7,#438ee8);color:#fff;box-shadow:0 7px 20px #235a9026;font-size:0}
+#gridBtn:after{content:"▦";font-size:18px}
+#axesBtn:after{content:"⌖";font-size:21px}
+#resetCamera:after{content:"↺";font-size:23px}
+#captureBtn:after{content:"◎";font-size:21px}
+.right{position:fixed;z-index:13;right:112px;top:50%;bottom:auto;transform:translateY(-50%);width:min(340px,calc(100vw - 190px));max-height:min(78dvh,720px);padding:0;border:1px solid #ffffffd9;border-radius:20px;background:var(--panel);color:var(--text);box-shadow:0 22px 58px #254b701f;backdrop-filter:blur(18px);overflow:hidden}
+.tabs{position:fixed;z-index:14;right:16px;top:50%;transform:translateY(-50%);width:82px;display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid #ffffffd9;border-radius:20px;background:#ffffffdf;box-shadow:0 14px 34px #254b701c;backdrop-filter:blur(16px)}
+.tabs button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 3px;border:0;border-radius:13px;background:transparent;color:#64809b;font-size:11px;font-weight:650}
+.tabs button:before{font-size:19px;line-height:1}
+.tabs button[data-tab="pose"]:before{content:"♙"}
+.tabs button[data-tab="face"]:before{content:"☺"}
+.tabs button[data-tab="motion"]:before{content:"▶"}
+.tabs button[data-tab="scene"]:before{content:"◈"}
+.tabs button.active{background:linear-gradient(145deg,#65aaf2,#438be5);color:white;box-shadow:0 5px 14px #438be53b}
+.panel{display:none}
+.panel.active{display:block}
+.right .panel{max-height:min(78dvh,720px);overflow:auto;padding:18px 18px 16px}
+.right .tabs{position:fixed}
+.section{border-bottom:1px solid #315b8318;padding:13px 0}
+.section:first-child{padding-top:0}
+h3{color:#315c83;font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+label{color:#66819a}
+button{background:#edf5fc;border:1px solid #d8e7f5;color:#315878;border-radius:10px}
+button.primary{background:#4b96eb;border-color:#4b96eb;color:white}
+input,select{background:#fff;color:#294b69;border:1px solid #d5e4f1;border-radius:9px}
+.field output,.muted{color:#7189a0}
+.field input[type=range],.axis input{accent-color:#4b96eb}
+.bone-list{border-color:#dbe8f3}
+.bone-list button.selected{background:#e3effb;color:#245c98}
+#toast{background:#fff;color:#294b69;border-color:#d8e7f5;box-shadow:0 8px 24px #31557722}
 .preview{background:#eef5fb}
 @media(max-width:760px){
- header{top:8px;left:56px;height:34px;padding:0 10px}
- header strong{font-size:12px}
- .right{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:48dvh;padding:10px;border-radius:16px}
- .tabs{top:-10px;margin:-10px -10px 9px;padding:9px 8px 8px}
- .tabs button{font-size:11px;padding:7px 6px}
- .stagebar{top:52px;left:9px}
+ header{top:9px;left:54px;height:36px;max-width:calc(100vw - 66px);gap:7px;padding:0 8px 0 11px}
+ header strong{font-size:11px}
+ header .status{display:none}
+ header .filebtn button{font-size:11px;padding:6px 10px}
+ .stagebar{top:56px;left:9px;gap:7px}
  .stagebar button{width:34px;height:34px}
+ .right{left:10px;right:10px;top:auto;bottom:84px;transform:none;width:auto;max-height:43dvh;border-radius:17px}
+ .right .panel{max-height:43dvh;padding:13px 14px 12px}
+ .tabs{left:10px;right:10px;top:auto;bottom:10px;transform:none;width:auto;flex-direction:row;justify-content:space-around;gap:4px;padding:5px;border-radius:16px}
+ .tabs button{flex:1;min-height:52px;font-size:10px;gap:2px}
+ .tabs button:before{font-size:17px}
  .section{padding:9px 0}
+ .section:first-child{padding-top:0}
 }
-
+@media(max-height:620px) and (max-width:760px){
+ .right{max-height:38dvh;bottom:74px}
+ .right .panel{max-height:38dvh}
+ .tabs button{min-height:44px}
+}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3/lib/three-vrm.module.js","@pixiv/three-vrm-animation":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm-animation@3/lib/three-vrm-animation.module.js"}}
@@ -65,7 +89,7 @@ input,select{background:#fff;color:#244766;border:1px solid #d4e2f0}
 <header><strong>Very Cool VRM Viewer</strong><span class="status" id="modelStatus">No model loaded</span><span class="spacer"></span><label class="filebtn" style="margin:0"><input id="modelFile" type="file" accept=".vrm,.glb,.gltf" hidden><button class="primary" type="button" onclick="document.getElementById('modelFile').click()">Load VRM</button></label></header>
 <main>
 <section class="stage" id="stage"><div id="viewport"></div><div class="drop" id="drop">Load a VRM model to begin<br><span class="muted">VRM 0.x · VRM 1.0</span></div>
-<div class="stagebar"><button id="gridBtn">Grid: On</button><button id="axesBtn">Axes: On</button><button id="resetCamera">Reset Camera</button></div><div id="toast"></div></section>
+<div class="stagebar"><button id="gridBtn">Grid: On</button><button id="axesBtn">Axes: On</button><button id="resetCamera">Reset Camera</button><button id="captureBtn" title="Capture image">Capture</button></div><div id="toast"></div></section>
 <aside class="right">
 <nav class="tabs"><button class="active" data-tab="pose">Pose</button><button data-tab="face">Face</button><button data-tab="motion">Motion</button><button data-tab="scene">Scene</button></nav>
 <section class="panel active" id="pose">
@@ -100,7 +124,7 @@ function mark(){dirty=true}
 function init(){
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(viewport.clientWidth,viewport.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;viewport.appendChild(renderer.domElement);
- scene=new THREE.Scene();scene.background=new THREE.Color(0x252a35);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xe7f3fc);
  camera=new THREE.PerspectiveCamera(35,viewport.clientWidth/viewport.clientHeight,.1,1000);camera.position.set(0,1.1,3);
  controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.85,0);controls.screenSpacePanning=true;controls.enableDamping=true;controls.addEventListener('change',mark);controls.update();
  scene.add(new THREE.HemisphereLight(0xffffff,0x687080,2));
@@ -139,7 +163,7 @@ function download(name,data,type){const blob=new Blob([data],{type}),url=URL.cre
 function exportPose(){if(!vrm)return toast('Load a model first');download('pose.json',JSON.stringify(vrm.humanoid.getRawPose(),null,2),'application/json')}
 async function importPose(file){if(!vrm)return toast('Load a model first');try{const pose=JSON.parse(await file.text());vrm.humanoid.setRawPose(pose);selectBone();mark();toast('Pose imported')}catch(e){toast('Invalid pose JSON')}}
 async function importVRMA(file){if(!vrm)return toast('Load a VRM before importing VRMA');try{const url=URL.createObjectURL(file),gltf=await loader().loadAsync(url);URL.revokeObjectURL(url);const animations=gltf.userData.vrmAnimations;if(!animations?.length)throw new Error('No VRM animation found in this file.');if(mixer){mixer.stopAllAction()}const clip=createVRMAnimationClip(animations[0],vrm);mixer=new THREE.AnimationMixer(vrm.scene);action=mixer.clipAction(clip);$('animStatus').textContent=file.name+' · '+clip.duration.toFixed(2)+'s';['playAnim','pauseAnim','stopAnim'].forEach(id=>$(id).disabled=false);action.play();$('playAnim').textContent='Playing';clock.start();toast('VRMA imported')}catch(e){console.error(e);toast(e.message||'VRMA import failed')}}
-function setBackground(type){if(bgUrl){scene.background=new THREE.Color(0x252a35)}if(type==='green')scene.background=new THREE.Color(0x00ff00);else if(type==='white')scene.background=new THREE.Color(0xffffff);else if(type==='default')scene.background=new THREE.Color(0x252a35);else if(type==='image'&&bgUrl){new THREE.TextureLoader().load(bgUrl,t=>{t.colorSpace=THREE.SRGBColorSpace;scene.background=t;mark()})}mark()}
+function setBackground(type){if(bgUrl){scene.background=new THREE.Color(0x252a35)}if(type==='green')scene.background=new THREE.Color(0x00ff00);else if(type==='white')scene.background=new THREE.Color(0xffffff);else if(type==='default')scene.background=new THREE.Color(0xe7f3fc);else if(type==='image'&&bgUrl){new THREE.TextureLoader().load(bgUrl,t=>{t.colorSpace=THREE.SRGBColorSpace;scene.background=t;mark()})}mark()}
 init();
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
 $('modelFile').onchange=e=>{if(e.target.files[0])loadModel(e.target.files[0])};
@@ -159,6 +183,7 @@ $('backgroundFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(bgUrl
 $('gridBtn').onclick=()=>{grid.visible=!grid.visible;$('gridBtn').textContent='Grid: '+(grid.visible?'On':'Off');mark()};
 $('axesBtn').onclick=()=>{axes.visible=!axes.visible;$('axesBtn').textContent='Axes: '+(axes.visible?'On':'Off');mark()};
 $('resetCamera').onclick=resetCamera;
+$('captureBtn').onclick=()=>{try{renderer.render(scene,camera);const a=document.createElement('a');a.download='vrm-viewer-capture.png';a.href=renderer.domElement.toDataURL('image/png');a.click();toast('Screenshot saved')}catch(e){toast('Screenshot failed')}};
 $('lowPower').onchange=e=>{renderer.setPixelRatio(e.target.checked?Math.min(devicePixelRatio||1,1.25):Math.min(devicePixelRatio||1,2));renderer.setSize(viewport.clientWidth,viewport.clientHeight);mark()};
 const dz=stage;dz.addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.remove('hidden')});dz.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/\.vrm$/i.test(f.name))loadModel(f);else if(f&&/\.vrma$|\.glb$/i.test(f.name))importVRMA(f)});
 </script>
