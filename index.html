@@ -48,7 +48,7 @@ import { VRMAnimationLoaderPlugin, createVRMAnimationClip, VRMLookAtQuaternionPr
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), stage=$('stage');
 let renderer,scene,camera,controls,vrm=null,mixer=null,action=null,clock=new THREE.Clock(),raf=0,dirty=true,grid,axes,bgUrl=null;
-let customPresets=[];
+let customPresets=JSON.parse(localStorage.getItem('vcvrm-custom-presets')||'[]');
 const boneNames=['hips','spine','chest','upperChest','neck','head','leftEye','rightEye','jaw','leftShoulder','leftUpperArm','leftLowerArm','leftHand','rightShoulder','rightUpperArm','rightLowerArm','rightHand','leftUpperLeg','leftLowerLeg','leftFoot','leftToes','rightUpperLeg','rightLowerLeg','rightFoot','rightToes'];
 const exprNames=['happy','angry','sad','relaxed','surprised','aa','ih','ou','ee','oh','blink','blinkLeft','blinkRight'];
 const exprState={happy:0,angry:0,sad:0,relaxed:0,surprised:0,aa:0,ih:0,ou:0,ee:0,oh:0};
@@ -66,7 +66,7 @@ function init(){
  axes=new THREE.AxesHelper(.5);scene.add(axes);
  const resize=new ResizeObserver(()=>{const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);mark()});resize.observe(viewport);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)mark()});
- function render(){raf=requestAnimationFrame(render);if(document.hidden)return;controls.update();if(mixer){const dt=Math.min(clock.getDelta(),.05);mixer.update(dt);if(vrm)vrm.update(dt);renderer.render(scene,camera);return;}if(dirty){if(vrm)vrm.update(0);renderer.render(scene,camera);dirty=false;}}
+ let lastFrame=0;function render(now=0){raf=requestAnimationFrame(render);if(document.hidden)return;controls.update();const physicsActive=!!(vrm&&vrm.springBoneManager);const interval=$('lowPower').checked?1000/30:1000/60;if((mixer||physicsActive)&&now-lastFrame>=interval){const dt=Math.min(clock.getDelta(),.05);if(mixer)mixer.update(dt);if(vrm)vrm.update(dt);renderer.render(scene,camera);dirty=false;lastFrame=now;return;}if(dirty){if(vrm)vrm.update(0);renderer.render(scene,camera);dirty=false;}}
  render();
 }
 function loader(){const l=new GLTFLoader();l.crossOrigin='anonymous';l.register(p=>new VRMLoaderPlugin(p));l.register(p=>new VRMAnimationLoaderPlugin(p));return l}
@@ -90,7 +90,7 @@ function setExpression(name,value){if(!vrm?.expressionManager)return;try{vrm.exp
 function clearExpressions(){exprNames.forEach(n=>setExpression(n,0));Object.keys(exprState).forEach(k=>exprState[k]=0)}
 function applyPreset(name){if(!vrm)return toast('Load a VRM first');clearExpressions();const map={happy:{happy:1},angry:{angry:1},sad:{sad:1},relaxed:{relaxed:1},surprised:{surprised:1,aa:.35,oh:.5},neutral:{}};Object.entries(map[name]||{}).forEach(([k,v])=>setExpression(k,v));Object.assign(exprState,map[name]||{});renderExpressionSliders();mark()}
 function renderExpressionSliders(){const root=$('expressionSliders');root.innerHTML='';['happy','angry','sad','relaxed','surprised','aa','ih','ou','ee','oh'].forEach(n=>{const wrap=document.createElement('div');wrap.className='field';const lab=document.createElement('label');lab.textContent=n;const inp=document.createElement('input');inp.type='range';inp.min=0;inp.max=1;inp.step=.01;inp.value=exprState[n]||0;const out=document.createElement('output');out.textContent=Number(inp.value).toFixed(2);inp.oninput=()=>{exprState[n]=+inp.value;out.textContent=(+inp.value).toFixed(2);setExpression(n,+inp.value)};wrap.append(lab,inp,out);root.append(wrap)})}
-function saveCustom(){const name=$('presetName').value.trim()||'Custom';const values={...exprState};customPresets=customPresets.filter(p=>p.name!==name);customPresets.push({name,values});renderCustom();toast('Custom preset saved in this session')}
+function saveCustom(){const name=$('presetName').value.trim()||'Custom';const values={...exprState};customPresets=customPresets.filter(p=>p.name!==name);customPresets.push({name,values});localStorage.setItem('vcvrm-custom-presets',JSON.stringify(customPresets));renderCustom();toast('Custom preset saved')}
 function renderCustom(){const root=$('customPresets');root.innerHTML='';if(!customPresets.length){root.textContent='No custom presets saved.';return}customPresets.forEach(p=>{const b=document.createElement('button');b.textContent=p.name;b.style.margin='3px';b.onclick=()=>{clearExpressions();Object.entries(p.values).forEach(([k,v])=>setExpression(k,v));Object.assign(exprState,p.values);renderExpressionSliders()};root.append(b)})}
 function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportPose(){if(!vrm)return toast('Load a model first');download('pose.json',JSON.stringify(vrm.humanoid.getRawPose(),null,2),'application/json')}
