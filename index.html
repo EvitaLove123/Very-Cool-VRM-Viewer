@@ -37,7 +37,8 @@ main{display:block;position:relative;width:100%;height:100%}
 .tabs{position:fixed;z-index:14;right:16px;top:50%;transform:translateY(-50%);width:82px;display:flex;flex-direction:column;gap:5px;padding:7px;border:1px solid #ffffffd9;border-radius:20px;background:#ffffffdf;box-shadow:0 14px 34px #254b701c;backdrop-filter:blur(16px)}
 .tabs button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 3px;border:0;border-radius:13px;background:transparent;color:#64809b;font-size:11px;font-weight:650}
 .tabs button:before{font-size:19px;line-height:1}
-.tabs button[data-tab="pose"]:before{content:"♙"}
+.tabs button[data-tab="model"]:before{content:"♟"}
+tabs button[data-tab="pose"]:before{content:"♙"}
 .tabs button[data-tab="face"]:before{content:"☺"}
 .tabs button[data-tab="motion"]:before{content:"▶"}
 .tabs button[data-tab="scene"]:before{content:"◈"}
@@ -68,7 +69,7 @@ input,select{background:#fff;color:#294b69;border:1px solid #d5e4f1;border-radiu
  .right{left:10px;right:10px;top:auto;bottom:84px;transform:none;width:auto;max-height:43dvh;border-radius:17px}
  .right .panel{max-height:calc(43dvh - 48px);padding:13px 14px 12px}
  .tabs{left:10px;right:10px;top:auto;bottom:10px;transform:none;width:auto;flex-direction:row;justify-content:space-around;gap:4px;padding:5px;border-radius:16px}
- .tabs button{flex:1;min-height:52px;font-size:10px;gap:2px}
+ .tabs button{flex:1;min-width:0;min-height:52px;font-size:10px;gap:2px}
  .tabs button:before{font-size:17px}
  .section{padding:9px 0}
  .section:first-child{padding-top:0}
@@ -85,13 +86,14 @@ input,select{background:#fff;color:#294b69;border:1px solid #d5e4f1;border-radiu
 </head>
 <body>
 <div id="app">
-<header><strong>Very Cool VRM Viewer</strong><span class="status" id="modelStatus">No model loaded</span><span class="spacer"></span><label class="filebtn" style="margin:0"><input id="modelFile" type="file" accept=".vrm,.glb,.gltf" hidden><button class="primary" type="button" onclick="document.getElementById('modelFile').click()">Load VRM</button></label></header>
+<header><strong>Very Cool VRM Viewer</strong><span class="status" id="modelStatus">No model loaded</span></header>
 <main>
 <section class="stage" id="stage"><div id="viewport"></div><div class="drop" id="drop">Load a VRM model to begin<br><span class="muted">VRM 0.x · VRM 1.0</span></div>
 <div class="stagebar"><button id="gridBtn">Grid: On</button><button id="axesBtn">Axes: On</button><button id="resetCamera">Reset Camera</button><button id="captureBtn" title="Capture image">Capture</button></div><div id="toast"></div></section>
-<nav class="tabs"><button class="active" data-tab="pose">Pose</button><button data-tab="face">Face</button><button data-tab="motion">Motion</button><button data-tab="scene">Scene</button></nav>
-<aside class="right closed" id="toolPanel"><div class="panel-top"><strong id="panelTitle">Pose Editor</strong><button id="closePanel" type="button" aria-label="Close panel" title="Close panel">×</button></div>
-<section class="panel active" id="pose">
+<nav class="tabs"><button data-tab="model">Model</button><button data-tab="pose">Pose</button><button data-tab="face">Face</button><button data-tab="motion">Motion</button><button data-tab="scene">Scene</button></nav>
+<aside class="right closed" id="toolPanel"><div class="panel-top"><strong id="panelTitle">Model</strong><button id="closePanel" type="button" aria-label="Close panel" title="Close panel">×</button></div>
+<section class="panel" id="model"><div class="section"><h3>Import Model</h3><p class="muted">Load a VRM avatar from your files. Supports VRM 0.x and VRM 1.0.</p><label class="filebtn wide"><input id="modelFile" type="file" accept=".vrm" hidden><button class="primary wide" type="button" onclick="document.getElementById('modelFile').click()">Import VRM Model</button></label><p class="muted" id="modelFileName">No model selected.</p></div><div class="section"><h3>Sample Model</h3><p class="muted">Try the official VRM 1.0 sample model from pixiv/three-vrm.</p><button id="sampleModel" class="wide">Load Sample Model</button><p class="muted" id="sampleStatus">VRM1 Constraint Twist Sample · 10.3 MB</p></div><div class="section"><h3>Current Model</h3><p class="muted" id="currentModelInfo">No model loaded.</p></div></section>
+<section class="panel" id="pose">
 <div class="section"><h3>Pose Editor</h3><label>Humanoid Bone</label><select id="boneSelect" class="wide"><option value="">Load a model first</option></select><div id="boneControls" class="hidden"><div class="axis"><b>X</b><input id="rotX" type="range" min="-180" max="180" value="0"><output id="valX">0°</output></div><div class="axis"><b>Y</b><input id="rotY" type="range" min="-180" max="180" value="0"><output id="valY">0°</output></div><div class="axis"><b>Z</b><input id="rotZ" type="range" min="-180" max="180" value="0"><output id="valZ">0°</output></div><div class="row"><button id="resetBone">Reset Bone</button><button id="resetPose">Reset Pose</button></div></div></div>
 <div class="section"><h3>Pose Files</h3><div class="row"><button id="exportPose">Export Pose</button><label class="filebtn" style="margin:0"><input id="poseFile" type="file" accept=".json,.pose" hidden><button type="button" onclick="document.getElementById('poseFile').click()">Import Pose</button></label></div><p class="muted">Pose files use the VRM humanoid raw-pose JSON format.</p></div></section>
 <section class="panel" id="face">
@@ -158,7 +160,7 @@ async function loadModel(file){
   try{VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.combineSkeletons(gltf.scene);if(mb<60)VRMUtils.combineMorphs(next);VRMUtils.rotateVRM0(next)}catch(optError){console.warn('Optional optimization skipped',optError)}
   next.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
   const proxy=new VRMLookAtQuaternionProxy(next.lookAt);proxy.name='lookAtQuaternionProxy';next.scene.add(proxy);
-  vrm=next;scene.add(vrm.scene);$('drop').classList.add('hidden');$('modelStatus').textContent=file.name+' · '+(vrm.meta?.metaVersion||'VRM')+' · '+mb.toFixed(1)+' MB';populateBones();resetCamera();mark();toast('Model loaded');
+  vrm=next;scene.add(vrm.scene);$('drop').classList.add('hidden');$('modelStatus').textContent=file.name+' · '+(vrm.meta?.metaVersion||'VRM')+' · '+mb.toFixed(1)+' MB';if($('currentModelInfo'))$('currentModelInfo').textContent=file.name+' · '+(vrm.meta?.metaVersion||'VRM')+' · '+mb.toFixed(1)+' MB';populateBones();resetCamera();mark();toast('Model loaded');
  }catch(e){console.error(e);$('modelStatus').textContent='Load failed · '+(e.message||'Unknown error');toast(e.message||'Could not load model')}
  finally{URL.revokeObjectURL(url)}
 }
@@ -179,8 +181,9 @@ async function importPose(file){if(!vrm)return toast('Load a model first');try{c
 async function importVRMA(file){if(!vrm)return toast('Load a VRM before importing VRMA');try{const url=URL.createObjectURL(file),gltf=await loader().loadAsync(url);URL.revokeObjectURL(url);const animations=gltf.userData.vrmAnimations;if(!animations?.length)throw new Error('No VRM animation found in this file.');if(mixer){mixer.stopAllAction()}const clip=createVRMAnimationClip(animations[0],vrm);mixer=new THREE.AnimationMixer(vrm.scene);action=mixer.clipAction(clip);$('animStatus').textContent=file.name+' · '+clip.duration.toFixed(2)+'s';['playAnim','pauseAnim','stopAnim'].forEach(id=>$(id).disabled=false);action.play();$('playAnim').textContent='Playing';clock.start();toast('VRMA imported')}catch(e){console.error(e);toast(e.message||'VRMA import failed')}}
 function setBackground(type){if(bgUrl){scene.background=new THREE.Color(0x252a35)}if(type==='green')scene.background=new THREE.Color(0x00ff00);else if(type==='white')scene.background=new THREE.Color(0xffffff);else if(type==='default')scene.background=new THREE.Color(0xe7f3fc);else if(type==='image'&&bgUrl){new THREE.TextureLoader().load(bgUrl,t=>{t.colorSpace=THREE.SRGBColorSpace;scene.background=t;mark()})}mark()}
 init();
-const toolPanel=$('toolPanel');const panelTitles={pose:'Pose Editor',face:'Face & Expressions',motion:'Animation',scene:'Scene Settings'};function openPanel(tab){document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===tab));$('panelTitle').textContent=panelTitles[tab]||'Tools';toolPanel.classList.remove('closed');mark()}function closePanel(){toolPanel.classList.add('closed');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));mark()}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const same=b.classList.contains('active')&&!toolPanel.classList.contains('closed');if(same)closePanel();else openPanel(b.dataset.tab)});$('closePanel').onclick=closePanel;
-$('modelFile').onchange=e=>{if(e.target.files[0])loadModel(e.target.files[0])};
+const toolPanel=$('toolPanel');const panelTitles={model:'Model',pose:'Pose Editor',face:'Face & Expressions',motion:'Animation',scene:'Scene Settings'};function openPanel(tab){document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===tab));$('panelTitle').textContent=panelTitles[tab]||'Tools';toolPanel.classList.remove('closed');mark()}function closePanel(){toolPanel.classList.add('closed');document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));mark()}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const same=b.classList.contains('active')&&!toolPanel.classList.contains('closed');if(same)closePanel();else openPanel(b.dataset.tab)});$('closePanel').onclick=closePanel;
+$('modelFile').onchange=e=>{const f=e.target.files[0];if(f){$('modelFileName').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';loadModel(f)}e.target.value=''};
+$('sampleModel').onclick=async()=>{const b=$('sampleModel');b.disabled=true;b.textContent='Downloading sample…';$('sampleStatus').textContent='Connecting to pixiv sample repository…';try{const response=await fetch('https://raw.githubusercontent.com/pixiv/three-vrm/dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm');if(!response.ok)throw new Error('Sample download failed ('+response.status+').');const blob=await response.blob();const file=new File([blob],'VRM1_Constraint_Twist_Sample.vrm',{type:'model/gltf-binary'});$('sampleStatus').textContent='Sample downloaded · '+(file.size/1048576).toFixed(1)+' MB';$('modelFileName').textContent=file.name+' · '+(file.size/1048576).toFixed(1)+' MB';await loadModel(file)}catch(e){console.error(e);$('sampleStatus').textContent=e.message||'Could not load sample model.';toast(e.message||'Sample model failed')}finally{b.disabled=false;b.textContent='Load Sample Model'}};
 $('boneSelect').onchange=selectBone;['X','Y','Z'].forEach(a=>$('rot'+a).oninput=setBone);
 $('resetBone').onclick=()=>{if(selectedBone){selectedBone.quaternion.identity();selectBone();mark()}};
 $('resetPose').onclick=()=>{if(vrm){vrm.humanoid.resetNormalizedPose();selectBone();mark()}};
