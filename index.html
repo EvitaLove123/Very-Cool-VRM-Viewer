@@ -184,6 +184,16 @@ function saveCustom(){const name=$('presetName').value.trim()||'Custom';const va
 function renderCustom(){const root=$('customPresets');root.innerHTML='';if(!customPresets.length){root.textContent='No custom presets saved.';return}customPresets.forEach(p=>{const b=document.createElement('button');b.textContent=p.name;b.style.margin='3px';b.onclick=()=>{clearExpressions();Object.entries(p.values).forEach(([k,v])=>setExpression(k,v));Object.assign(exprState,p.values);renderExpressionSliders()};root.append(b)})}
 function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportPose(){if(!vrm)return toast('Load a model first');const pose=vrm.humanoid.getNormalizedPose();download('pose.vrmpose','vrmpose '+JSON.stringify(pose,null,2),'text/plain')}
+function canonicalBone(name){
+ const aliases={hips:'hips',pelvis:'hips',spine:'spine',chest:'chest',upperchest:'upperChest',neck:'neck',head:'head',leftshoulder:'leftShoulder',rightshoulder:'rightShoulder',leftarm:'leftUpperArm',rightarm:'rightUpperArm',leftupperarm:'leftUpperArm',rightupperarm:'rightUpperArm',leftforearm:'leftLowerArm',rightforearm:'rightLowerArm',leftlowerarm:'leftLowerArm',rightlowerarm:'rightLowerArm',lefthand:'leftHand',righthand:'rightHand',leftupleg:'leftUpperLeg',rightupleg:'rightUpperLeg',leftupperleg:'leftUpperLeg',rightupperleg:'rightUpperLeg',leftleg:'leftLowerLeg',rightleg:'rightLowerLeg',leftlowerleg:'leftLowerLeg',rightlowerleg:'rightLowerLeg',leftfoot:'leftFoot',rightfoot:'rightFoot',lefttoebase:'leftToes',righttoebase:'rightToes'};
+ const n=String(name||'').split('/').pop().split(':').pop().replace(/\.(quaternion|position|scale)$/i,'').replace(/^mixamorig/i,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+ return aliases[n]||boneNames.find(b=>b.toLowerCase()===n)||null;
+}
+function retargetGenericClip(sourceClip){
+ const tracks=[];for(const source of sourceClip.tracks){const parts=source.name.split('.');const prop=parts.pop();const bone=canonicalBone(parts.join('.'));if(!bone||!['quaternion','position','scale'].includes(prop))continue;const node=vrm.humanoid.getNormalizedBoneNode(bone);if(!node)continue;const track=source.clone();track.name=node.uuid+'.'+prop;tracks.push(track);}
+ if(!tracks.length)throw new Error('No matching humanoid bone tracks. Use a Mixamo-style or VRM-compatible animation.');
+ return new THREE.AnimationClip(sourceClip.name||'Imported Animation',sourceClip.duration,tracks);
+}
 async function importPose(file){if(!vrm)return toast('Load a model first');try{
  let source=(await file.text()).trim();source=source.replace(/^vrmpose\s*/i,'').replace(/^=\s*/,'');source=source.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g,'$1"$2"$3').replace(/,\s*([}\]])/g,'$1');
  const parsed=JSON.parse(source);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Invalid pose');const pose=parsed.bones&&typeof parsed.bones==='object'?parsed.bones:parsed;const clean={};
