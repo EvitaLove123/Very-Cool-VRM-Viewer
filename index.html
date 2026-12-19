@@ -168,7 +168,7 @@ async function loadModel(file){
   try{VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.combineSkeletons(gltf.scene);if(mb<60)VRMUtils.combineMorphs(next);VRMUtils.rotateVRM0(next)}catch(optError){console.warn('Optional optimization skipped',optError)}
   next.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
   const proxy=new VRMLookAtQuaternionProxy(next.lookAt);proxy.name='lookAtQuaternionProxy';next.scene.add(proxy);
-  vrm=next;scene.add(vrm.scene);$('drop').classList.add('hidden');updateLoadProgress(100,'Loaded');$('modelStatus').textContent=file.name+' · '+mb.toFixed(1)+' MB';if($('currentModelInfo'))$('currentModelInfo').textContent=file.name+' · '+mb.toFixed(1)+' MB';populateBones();resetCamera();mark();toast('Model loaded');setTimeout(()=>$('loadProgress').classList.add('hidden'),900);
+  vrm=next;scene.add(vrm.scene);$('drop').classList.add('hidden');updateLoadProgress(100,'Loaded');$('modelStatus').textContent=file.name+' · '+mb.toFixed(1)+' MB';if($('currentModelInfo'))$('currentModelInfo').textContent=file.name+' · '+mb.toFixed(1)+' MB';populateBones();renderExpressionSliders();resetCamera();mark();toast('Model loaded');setTimeout(()=>$('loadProgress').classList.add('hidden'),900);
  }catch(e){console.error(e);$('loadProgress').classList.add('hidden');$('modelStatus').textContent='Load failed · '+(e.message||'Unknown error');toast(e.message||'Could not load model')}
  finally{URL.revokeObjectURL(url)}
 }
