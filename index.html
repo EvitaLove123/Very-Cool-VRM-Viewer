@@ -200,7 +200,7 @@ async function importPose(file){if(!vrm)return toast('Load a model first');try{
  let source=(await file.text()).trim();source=source.replace(/^vrmpose\s*/i,'').replace(/^=\s*/,'');source=source.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g,'$1"$2"$3').replace(/,\s*([}\]])/g,'$1');
  const parsed=JSON.parse(source);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Invalid pose');const pose=parsed.bones&&typeof parsed.bones==='object'?parsed.bones:parsed;const clean={};
  for(const [name,value] of Object.entries(pose)){const bone=canonicalBone(name);if(!bone||!value||typeof value!=='object')continue;const entry={};
- if(Array.isArray(value.rotation)&&value.rotation.length===4){const q=new THREE.Quaternion(...value.rotation);if(q.lengthSq()>1e-8)q.normalize();const e=new THREE.Euler().setFromQuaternion(q,'YXZ');if(bone==='hips'&&Math.abs(e.y)>THREE.MathUtils.degToRad(150))e.y=0;entry.rotation=new THREE.Quaternion().setFromEuler(e).toArray();}
+ if(Array.isArray(value.rotation)&&value.rotation.length===4){const q=new THREE.Quaternion(...value.rotation);if(q.lengthSq()>1e-8)q.normalize();entry.rotation=q.toArray();}
  else if(value.rotation&&typeof value.rotation==='object')entry.rotation=value.rotation;if(Array.isArray(value.position)&&value.position.length===3)entry.position=value.position;if(Object.keys(entry).length)clean[bone]=entry;}
  if(!Object.keys(clean).length)throw new Error('No supported humanoid bone data found.');vrm.humanoid.resetNormalizedPose();vrm.humanoid.setNormalizedPose(clean);selectBone();mark();toast('Pose JSON imported');
  }catch(e){console.error(e);toast(e.message||'Invalid pose JSON')}}
