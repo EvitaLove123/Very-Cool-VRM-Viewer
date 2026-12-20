@@ -1,8 +1,8 @@
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { build } from 'esbuild';
 
 const html = await readFile('index.html', 'utf8');
-const match = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!match) throw new Error('Could not find the viewer module script in index.html');
 
 await mkdir('dist', { recursive: true });
@@ -17,8 +17,8 @@ await build({
 });
 
 const outputHtml = html
-  .replace(/<script type="importmap">[\\s\\S]*?<\\/script>\\s*/,'')
-  .replace(/<script type="module">[\\s\\S]*?<\\/script>/,'<script type="module" src="./viewer.js"></script>');
+  .replace(/<script type="importmap">[\s\S]*?<\/script>\s*/,'')
+  .replace(/<script type="module">[\s\S]*?<\/script>/,'<script type="module" src="./viewer.js"></script>');
 await writeFile('dist/index.html', outputHtml);
 await writeFile('dist/.nojekyll', '');
 console.log('Built self-hosted viewer into dist/');
