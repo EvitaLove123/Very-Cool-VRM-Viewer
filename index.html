@@ -226,7 +226,7 @@ function retargetGenericClip(sourceClip){
  if(!tracks.length)throw new Error('No matching humanoid bone tracks. Use a Mixamo-style or VRM-compatible animation.');
  return new THREE.AnimationClip(sourceClip.name||'Imported Animation',sourceClip.duration,tracks);
 }
-async async function importPose(file){if(!vrm)return toast('Load a model first');try{
+async function importPose(file){if(!vrm)return toast('Load a model first');try{
  let source=(await file.text()).trim();source=source.replace(/^vrmpose\s*/i,'').replace(/^=\s*/,'');source=source.replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g,'$1"$2"$3').replace(/,\s*([}\]])/g,'$1');
  const parsed=JSON.parse(source);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Invalid pose');const pose=parsed.bones&&typeof parsed.bones==='object'?parsed.bones:parsed;const clean={};
  for(const [name,value] of Object.entries(pose)){const bone=canonicalBone(name);if(!bone||!value||typeof value!=='object')continue;const entry={};
