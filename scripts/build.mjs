@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 
 const html = await readFile('index.html', 'utf8');
@@ -20,5 +20,7 @@ const outputHtml = html
   .replace(/<script type="importmap">[\s\S]*?<\/script>\s*/,'')
   .replace(/<script type="module">[\s\S]*?<\/script>/,'<script type="module" src="./viewer.js"></script>');
 await writeFile('dist/index.html', outputHtml);
+await mkdir('dist/poses', { recursive: true });
+await copyFile('poses/Standing.json', 'dist/poses/Standing.json');
 await writeFile('dist/.nojekyll', '');
 console.log('Built self-hosted viewer into dist/');
