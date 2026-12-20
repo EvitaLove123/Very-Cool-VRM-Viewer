@@ -1,4 +1,5 @@
 name: Deploy Aster VRM Viewer
+# Re-run build after fixing the viewer entry script
 
 on:
   push:
