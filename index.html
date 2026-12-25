@@ -104,7 +104,8 @@ input,select{background:#fff;color:#294b69;border:1px solid #d5e4f1;border-radiu
 <div class="section"><h3>Pose Presets</h3><label>Choose a ready-made pose</label><select id="posePreset" class="wide"><option value="standing">Standing.json</option><option value="doublePeace">Double Peace.json</option><option value="aShape">A-Shape.json</option><option value="tShape">T-Shape.json</option></select><button id="applyPosePreset" class="primary wide" style="margin-top:8px">Apply Pose</button><p class="muted">Applies a humanoid pose to the currently loaded model.</p></div><div class="section"><h3>Pose Files</h3><div class="row"><button id="exportPose">Export Pose</button><label class="filebtn" style="margin:0"><input id="poseFile" type="file" accept=".vrmpose,.json,.pose,.txt" hidden><button type="button" onclick="document.getElementById('poseFile').click()">Import Pose</button></label></div><p class="muted">Import or export VRMPose files with humanoid bone rotations and positions.</p></div></section>
 <section class="panel" id="face">
 <div class="section"><h3>Expression Presets</h3><div class="row" id="presets"><button data-expression="happy">Happy</button><button data-expression="angry">Angry</button><button data-expression="sad">Sad</button><button data-expression="relaxed">Relaxed</button><button data-expression="surprised">Surprised</button><button data-expression="neutral">Neutral</button></div></div>
-<div class="section"><h3>Expressions & Shape Keys</h3><label>Preset name</label><input id="presetName" class="wide" value="Surprised"><label>Expression mix</label><div id="expressionSliders"></div><div class="row"><button id="savePreset" class="primary">Save Custom Preset</button><button id="applyCustom">Apply</button></div><div id="customPresets" class="muted" style="margin-top:8px">No custom presets saved.</div></div></section>
+<div class="section"><h3>Expressions & Shape Keys</h3><label>Preset name</label><input id="presetName" class="wide" value="Surprised"><label>Expression mix</label><div id="expressionSliders"></div><div class="row"><button id="savePreset" class="primary">Save Custom Preset</button><button id="applyCustom">Apply</button></div><div id="customPresets" class="muted" style="margin-top:8px">No custom presets saved.</div></div>
+<div class="section"><h3>Morph Target Viewer</h3><p class="muted">Browse and preview each mesh morph target independently.</p><input id="morphSearch" class="wide" type="search" placeholder="Search mesh or morph target…"><div class="row" style="margin-top:8px"><button id="resetMorphs">Reset Morph Targets</button><span id="morphCount" class="muted">0 targets</span></div><div id="morphTargetList"><p class="muted">Load a VRM model to view its morph targets.</p></div></div></section>
 <section class="panel" id="motion">
 <div class="section"><h3>Animation</h3><label>Import Animation (VRMA / GLB / FBX)</label><input id="vrmaFile" type="file" accept=".vrma,.glb,.fbx"><div class="row" style="margin-top:8px"><button id="playAnim" disabled>Play</button><button id="pauseAnim" disabled>Pause</button><button id="stopAnim" disabled>Stop</button></div><p id="animStatus" class="muted">No animation loaded.</p></div>
 <div class="section"><h3>Animation Playback</h3><label>Speed</label><input id="animSpeed" class="wide" type="range" min=".1" max="2" step=".1" value="1"><p class="muted">VRMA motion is retargeted to the loaded VRM using three-vrm-animation.</p></div></section>
@@ -193,10 +194,10 @@ async function loadModel(file){
   updateLoadProgress(99,'Optimizing');$('modelStatus').textContent='Optimizing model…';
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   if(token!==loadToken){VRMUtils.deepDispose(gltf.scene);return}
-  try{VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.combineSkeletons(gltf.scene);if(mb<60)VRMUtils.combineMorphs(next);if(String(next.meta?.metaVersion)==='0')VRMUtils.rotateVRM0(next)}catch(optError){console.warn('Optional optimization skipped',optError)}
+  try{VRMUtils.removeUnnecessaryVertices(gltf.scene);VRMUtils.combineSkeletons(gltf.scene);/* Keep original mesh morph targets available for the Morph Target Viewer. */if(String(next.meta?.metaVersion)==='0')VRMUtils.rotateVRM0(next)}catch(optError){console.warn('Optional optimization skipped',optError)}
   next.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=true});
   const proxy=new VRMLookAtQuaternionProxy(next.lookAt);proxy.name='lookAtQuaternionProxy';next.scene.add(proxy);
-  vrm=next;scene.add(vrm.scene);$('drop').classList.add('hidden');updateLoadProgress(100,'Loaded');$('modelStatus').textContent=file.name+' · '+mb.toFixed(1)+' MB';if($('currentModelInfo'))$('currentModelInfo').textContent=file.name+' · '+mb.toFixed(1)+' MB';populateBones();renderExpressionSliders();resetCamera();mark();toast('Model loaded');setTimeout(()=>$('loadProgress').classList.add('hidden'),900);
+  vrm=next;scene.add(vrm.scene);$('drop').classList.add('hidden');updateLoadProgress(100,'Loaded');$('modelStatus').textContent=file.name+' · '+mb.toFixed(1)+' MB';if($('currentModelInfo'))$('currentModelInfo').textContent=file.name+' · '+mb.toFixed(1)+' MB';populateBones();renderExpressionSliders();renderMorphTargets();resetCamera();mark();toast('Model loaded');setTimeout(()=>$('loadProgress').classList.add('hidden'),900);
  }catch(e){console.error(e);$('loadProgress').classList.add('hidden');$('modelStatus').textContent='Load failed · '+(e.message||'Unknown error');toast(e.message||'Could not load model')}
  finally{URL.revokeObjectURL(url)}
 }
@@ -234,6 +235,42 @@ function clearExpressions(){if(vrm?.expressionManager)vrm.expressionManager.rese
 function applyPreset(name){if(!vrm)return toast('Load a VRM first');clearExpressions();const map={happy:{happy:1},angry:{angry:1},sad:{sad:1},relaxed:{relaxed:1},surprised:{surprised:1},neutral:{}};const values=map[name]||{};const missing=Object.keys(values).filter(k=>!setExpression(k,values[k]));Object.assign(exprState,values);renderExpressionSliders();if(missing.length)toast('Expression not found: '+missing.join(' / ')+'. Check the model expression names.');else toast(name==='surprised'?'Surprised applied':'Expression applied');mark()}
 function getAvailableExpressionNames(){const manager=vrm?.expressionManager;if(!manager)return [...new Set([...exprNames,...Object.keys(exprState)])];const names=new Set([...exprNames,...Object.keys(exprState)]);if(manager.expressionMap&&typeof manager.expressionMap.keys==='function'){for(const key of manager.expressionMap.keys())names.add(String(key));}if(Array.isArray(manager.expressions)){for(const item of manager.expressions){const name=item?.expressionName||item?.name;if(name)names.add(String(name));}}return [...names];}
 function renderExpressionSliders(){const root=$('expressionSliders');root.innerHTML='';const names=getAvailableExpressionNames();for(const n of names){if(!(n in exprState))exprState[n]=0;const wrap=document.createElement('div');wrap.className='field';const lab=document.createElement('label');lab.textContent=n;const inp=document.createElement('input');inp.type='range';inp.min=0;inp.max=1;inp.step=.01;inp.value=exprState[n]||0;const out=document.createElement('output');out.textContent=Number(inp.value).toFixed(2);inp.oninput=()=>{exprState[n]=+inp.value;out.textContent=(+inp.value).toFixed(2);if(!setExpression(n,+inp.value))toast('Shape key not found: '+n)};wrap.append(lab,inp,out);root.append(wrap)}}
+function getMorphTargets(){
+ const items=[];if(!vrm?.scene)return items;
+ vrm.scene.traverse(mesh=>{
+  if(!mesh.isMesh||!mesh.morphTargetDictionary||!mesh.morphTargetInfluences)return;
+  for(const [name,index] of Object.entries(mesh.morphTargetDictionary)){
+   items.push({mesh,name,index,influence:mesh.morphTargetInfluences[index]||0});
+  }
+ });
+ return items;
+}
+function renderMorphTargets(){
+ const root=$('morphTargetList');if(!root)return;root.innerHTML='';
+ const query=($('morphSearch')?.value||'').trim().toLowerCase();
+ const all=getMorphTargets();
+ const filtered=all.filter(item=>(item.name+' '+(item.mesh.name||'Mesh')).toLowerCase().includes(query));
+ $('morphCount').textContent=filtered.length+' / '+all.length+' targets';
+ if(!all.length){root.innerHTML='<p class="muted">No mesh morph targets found in this model.</p>';return;}
+ if(!filtered.length){root.innerHTML='<p class="muted">No matching morph targets.</p>';return;}
+ const groups=new Map();
+ for(const item of filtered){const key=item.mesh.uuid;if(!groups.has(key))groups.set(key,{name:item.mesh.name||'Unnamed Mesh',items:[]});groups.get(key).items.push(item);}
+ for(const group of groups.values()){
+  const heading=document.createElement('h3');heading.textContent=group.name;heading.style.margin='14px 0 8px';root.append(heading);
+  for(const item of group.items){
+   const wrap=document.createElement('div');wrap.className='field';
+   const lab=document.createElement('label');lab.textContent=item.name;lab.title=item.name;
+   const inp=document.createElement('input');inp.type='range';inp.min=0;inp.max=1;inp.step=.01;inp.value=item.influence;
+   const out=document.createElement('output');out.textContent=Math.round(item.influence*100)+'%';
+   inp.oninput=()=>{item.mesh.morphTargetInfluences[item.index]=+inp.value;out.textContent=Math.round(+inp.value*100)+'%';mark();};
+   wrap.append(lab,inp,out);root.append(wrap);
+  }
+ }
+}
+function resetMorphTargets(){
+ const items=getMorphTargets();for(const item of items)item.mesh.morphTargetInfluences[item.index]=0;
+ renderMorphTargets();mark();toast('Morph targets reset');
+}
 function saveCustom(){const name=$('presetName').value.trim()||'Custom';const values={...exprState};customPresets=customPresets.filter(p=>p.name!==name);customPresets.push({name,values});localStorage.setItem('vcvrm-custom-presets',JSON.stringify(customPresets));renderCustom();toast('Custom preset saved')}
 function renderCustom(){const root=$('customPresets');root.innerHTML='';if(!customPresets.length){root.textContent='No custom presets saved.';return}customPresets.forEach(p=>{const b=document.createElement('button');b.textContent=p.name;b.style.margin='3px';b.onclick=()=>{clearExpressions();Object.entries(p.values).forEach(([k,v])=>setExpression(k,v));Object.assign(exprState,p.values);renderExpressionSliders()};root.append(b)})}
 function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -270,7 +307,7 @@ $('resetPose').onclick=()=>{if(vrm){vrm.humanoid.resetNormalizedPose();selectBon
 $('exportPose').onclick=exportPose;$('poseFile').onchange=e=>{if(e.target.files[0])importPose(e.target.files[0]);e.target.value=''};
 document.querySelectorAll('[data-expression]').forEach(b=>b.onclick=()=>applyPreset(b.dataset.expression));
 $('savePreset').onclick=saveCustom;$('applyCustom').onclick=()=>{const p=customPresets.find(p=>p.name===($('presetName').value.trim()||'Custom'));if(!p)return toast('Save the preset first');clearExpressions();Object.entries(p.values).forEach(([k,v])=>setExpression(k,v));Object.assign(exprState,p.values);renderExpressionSliders()};
-renderExpressionSliders();renderCustom();$('vrmaFile').onchange=e=>{if(e.target.files[0])importVRMA(e.target.files[0]);e.target.value=''};
+renderExpressionSliders();renderCustom();$('morphSearch').oninput=renderMorphTargets;$('resetMorphs').onclick=resetMorphTargets;$('vrmaFile').onchange=e=>{if(e.target.files[0])importVRMA(e.target.files[0]);e.target.value=''};
 $('playAnim').onclick=()=>{if(action){action.paused=false;action.play();$('playAnim').textContent='Playing';clock.start()}};
 $('pauseAnim').onclick=()=>{if(action){action.paused=true;$('playAnim').textContent='Resume'}};
 $('stopAnim').onclick=()=>{if(action){action.stop();mixer=null;action=null;['playAnim','pauseAnim','stopAnim'].forEach(id=>$(id).disabled=true);$('animStatus').textContent='Animation stopped';mark()}};
